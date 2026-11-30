@@ -106,7 +106,7 @@ function kpi(label,value,badgeText,badgeClass="neutral",foot=""){
 function renderPerformance(){
   const p=programRow();
   const selected = selectedProject==="ALL" ? p : projectsBase().find(d=>d.Project_ID===selectedProject);
-  const totalEnvelope = selectedProject==="ALL" ? approvedEnvelope(programRow()) : selected.BAC_USD;
+  const totalEnvelope = selectedProject==="ALL" ? approvedEnvelope(programRow(),CONTINGENCY_USD) : selected.BAC_USD;
   const headroom = totalEnvelope - selected.EAC_USD;
   const gap = selected.AC_USD - selected.EV_USD;
 
@@ -236,7 +236,7 @@ function renderScorecard(){
     kpi("Actual Cost",fmtMoney(p.AC_USD),fmtMoney(p.AC_USD-p.EV_USD)+" above EV","bad"),
     kpi("Cost Performance",fmtIdx(p.CPI),p.CPI<.95?"Below target":"Near target",p.CPI<.95?"bad":"watch"),
     kpi("Schedule Performance",fmtIdx(p.SPI),p.SPI<1?"Below target":"On target",p.SPI<.95?"bad":"watch"),
-    kpi("Forecast",fmtMoney(p.EAC_USD),fmtMoney(approvedEnvelope(programRow())-p.EAC_USD)+" program headroom","good")
+    kpi("Forecast",fmtMoney(p.EAC_USD),fmtMoney(approvedEnvelope(programRow(),CONTINGENCY_USD)-p.EAC_USD)+" program headroom","good")
   ].join("");
 
   renderScoreCharts();
@@ -308,7 +308,7 @@ function renderScoreCharts(){
   let rec="";
   if(selectedMetric==="CPI") rec=`Program CPI is ${fmtIdx(prog.CPI)}. Cost performance is below plan; lowest measured CPI projects: ${projectsBase().filter(d=>d.CPI!=null).sort((a,b)=>a.CPI-b.CPI).slice(0,3).map(d=>d.Project_ID).join(", ")}.`;
   if(selectedMetric==="SPI") rec=`Program SPI is ${fmtIdx(prog.SPI)}. Overall schedule performance is closer to plan than cost performance, lowest measured SPI: ${projectsBase().filter(d=>d.SPI!=null).sort((a,b)=>a.SPI-b.SPI)[0]?.Project_ID||"none"}.`;
-  if(selectedMetric==="EAC") rec=`Current portfolio EAC is ${fmtMoney(prog.EAC_USD)} versus ${fmtMoney(prog.BAC_USD)} project BAC, leaving only ${fmtMoney(approvedEnvelope(programRow())-prog.EAC_USD)} of the total ${fmtMoney(approvedEnvelope(prog))} approved envelope.`;
+  if(selectedMetric==="EAC") rec=`Current portfolio EAC is ${fmtMoney(prog.EAC_USD)} versus ${fmtMoney(prog.BAC_USD)} project BAC, leaving only ${fmtMoney(approvedEnvelope(programRow(),CONTINGENCY_USD)-prog.EAC_USD)} of the total ${fmtMoney(approvedEnvelope(prog,CONTINGENCY_USD))} approved envelope.`;
   if(selectedMetric==="VAC") rec=`Program VAC against project BAC is ${fmtMoney(prog.VAC_USD)}. The contingency reserve currently absorbs most of that forecast pressure.`;
   document.getElementById("scoreRecommendation").innerHTML="<strong>Recommendation:</strong> "+rec;
 }
@@ -321,7 +321,7 @@ function renderRisk(){
 
   document.getElementById("riskKpis").innerHTML=[
     kpi("Forecast Overrun vs BAC",fmtMoney(Math.max(0,p.EAC_USD-p.BAC_USD)),"Against "+fmtMoney(p.BAC_USD)+" BAC","bad"),
-    kpi("Headroom vs approved funding",fmtMoney(approvedEnvelope(programRow())-p.EAC_USD),"Remaining envelope","good"),
+    kpi("Headroom vs approved funding",fmtMoney(approvedEnvelope(programRow(),CONTINGENCY_USD)-p.EAC_USD),"Remaining envelope","good"),
     kpi("Unincurred Commitments",fmtMoney(commitments),"Open commitments","watch"),
     kpi("Projects at Risk",atRisk.toString(),"CPI or SPI < 0.95",atRisk>4?"bad":"watch"),
     kpi("Recovery Schedules",recovery.toString(),"Approved recovery baselines","neutral"),
