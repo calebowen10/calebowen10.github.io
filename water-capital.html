@@ -28,24 +28,24 @@
 <div class="dashboard-shell">
 
 <main class="main"><header class="topbar"><svg class="report-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 5C25 17 13 29 13 41a19 19 0 0038 0C51 29 39 17 32 5Z"/><path d="M21 41c0 7 5 12 11 12M5 58h54"/></svg><div class="heading"><h1 id="reportTitle">Water Capital Program Master Control Room</h1><p id="pageSubtitle">Harborview Water &amp; Sewer Department</p></div><svg class="report-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="50" height="45" rx="2"/><path d="M13 43h38M18 38V27h7v11M30 38V19h7v19M42 38V12h7v26M24 58h16"/></svg></header>
-<div class="report-filters" id="reportFilters" hidden><div class="slicer"><label for="globalProject">Project</label><select id="globalProject"><option value="ALL">All Projects</option></select></div><div class="slicer"><label for="globalStatus">Project Status</label><select id="globalStatus"><option value="ALL">All</option></select></div><div class="report-meta"><strong>Reporting Period</strong><span id="statusDatePill">Status date: loading</span></div><button class="reset-btn" id="resetBtn">Reset filters</button></div>
+<div class="report-filters" id="reportFilters" hidden><div class="slicer"><label for="globalProject">Project</label><select id="globalProject"><option value="ALL">All Projects</option></select></div><div class="slicer"><label for="globalStatus">Project Status (charts)</label><select id="globalStatus"><option value="ALL">All</option></select></div><div class="report-meta"><strong>Reporting Period</strong><span id="statusDatePill">Status date: loading</span></div><button class="reset-btn" id="resetBtn">Reset filters</button></div>
     <div class="error" id="errorBox"></div>
     <div class="loading" id="loading">Loading project controls data…</div>
 
     <section class="page active" id="page-home"><div class="nav-center"><button class="nav-tile" data-page="performance"><svg class="report-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="50" height="45" rx="2"/><path d="M13 43h38M18 38V27h7v11M30 38V19h7v19M42 38V12h7v26M24 58h16"/></svg><span>Executive Control Center</span><small>Cost, schedule and earned value</small></button><button class="nav-tile" data-page="scorecard"><svg class="report-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="13" y="9" width="38" height="48" rx="2"/><path d="M24 9V5h16v8H24zM20 25l3 3 6-7M33 25h11M20 39l3 3 6-7M33 39h11M20 49h24"/></svg><span>KPI & Target Scorecard</span><small>Project performance against plan</small></button><button class="nav-tile" data-page="risk"><svg class="report-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 7 59 55H5Z M32 23v14M32 45v2"/></svg><span>Risk & Change Analysis</span><small>Forecast exposure and cost pressure</small></button><button class="nav-tile" data-page="detail"><svg class="report-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="14" width="46" height="40" rx="2"/><path d="M9 25h46M20 8v12M44 8v12M17 34h12M35 34h12M17 43h12M35 43h12"/></svg><span>Project Controls & Detail</span><small>Project-level schedule and cost analysis</small></button><div class="nav-note"><a href="index.html">Return to portfolio</a><strong>Navigation Center</strong><span>Harborview Water</span></div></div></section>
 <!-- PERFORMANCE -->
     <section class="page" id="page-performance">
-        <div class="kpi-grid" id="performanceKpis"></div>
+        <p class="panel-subtitle">Project selection controls the summary; status filters apply to project charts and exceptions. Program trend remains fixed.</p><div class="kpi-grid" id="performanceKpis" aria-label="Program or selected project summary"></div>
 
         <div class="performance-grid">
             <div class="panel">
-                <h2 class="panel-title">Portfolio Cost &amp; Schedule Performance</h2>
+                <h2 class="panel-title">Filtered Project Cost &amp; Schedule Performance</h2>
                 <p class="panel-subtitle">Bubble size = project BAC · X = SPI · Y = CPI</p>
                 <div class="chart-wrap tall"><canvas id="performanceScatter"></canvas></div>
             </div>
 
             <div class="panel">
-                <h2 class="panel-title">Project Performance Exceptions</h2>
+                <h2 class="panel-title">Filtered Project Performance Exceptions</h2>
                 <p class="panel-subtitle">Cost, schedule and forecast indicators</p>
                 <div class="insight-grid" id="insightGrid"></div>
             </div>
@@ -58,7 +58,7 @@
                 <div class="chart-wrap"><canvas id="forecastChart"></canvas></div>
             </div>
             <div class="panel">
-                <h2 class="panel-title">Program EVM Trend</h2>
+                <h2 class="panel-title">Program EVM Trend (All Projects)</h2>
                 <p class="panel-subtitle">Cumulative Planned Value, Earned Value and Actual Cost</p>
                 <div class="chart-wrap"><canvas id="evmTrendChart"></canvas></div>
             </div>
@@ -67,7 +67,7 @@
 
     <!-- SCORECARD -->
     <section class="page" id="page-scorecard">
-        <div class="kpi-grid" id="scoreKpis"></div>
+        <p class="panel-subtitle">Program totals remain fixed; project filters apply to the scorecard charts and table.</p><div class="kpi-grid" id="scoreKpis" aria-label="All-program summary"></div>
 
         <div class="score-grid">
             <div class="panel">
@@ -91,7 +91,7 @@
                 </div>
                 <div class="panel">
                     <h2 class="panel-title">Project Achievement</h2>
-                    <p class="panel-subtitle">Current snapshot through March 31, 2026</p>
+                    <p class="panel-subtitle">Project snapshot at reporting cutoff</p>
                     <div class="table-wrap">
                         <table>
                             <thead>
@@ -109,7 +109,7 @@
 
     <!-- RISK -->
     <section class="page" id="page-risk">
-        <div class="kpi-grid" id="riskKpis"></div>
+        <p class="panel-subtitle">Program totals and monthly trend remain fixed; project filters apply to exposure and quadrant charts.</p><div class="kpi-grid" id="riskKpis" aria-label="All-program summary"></div>
         <div class="risk-grid">
             <div class="panel">
                 <h2 class="panel-title">Forecast Exposure by Project</h2>
@@ -118,7 +118,7 @@
             </div>
             <div class="risk-right">
                 <div class="panel">
-                    <h2 class="panel-title">Monthly Cost Pressure</h2>
+                    <h2 class="panel-title">Program Monthly Cost Pressure (All Projects)</h2>
                     <p class="panel-subtitle">Actual Cost compared with Earned Value by reporting month</p>
                     <div class="chart-wrap short"><canvas id="riskTrendChart"></canvas></div>
                 </div>
@@ -167,7 +167,7 @@
     </section>
 
     <div class="disclaimer">
-        Portfolio disclaimer: synthetic data and fictional Harborview Water &amp; Sewer Department.
+        <span id="dataHealth" role="status">Source reconciliation pending</span> · Portfolio disclaimer: synthetic data and fictional Harborview Water &amp; Sewer Department.
         Dashboard reads processed CSVs directly from the public GitHub repository and is intended to demonstrate
         industrial engineering, earned value management, project controls, schedule analysis and executive reporting.
     </div>
@@ -175,6 +175,7 @@
 </div><nav class="report-tabs" aria-label="Report pages"><button class="nav-btn active" data-page="home">Navigation Center</button><button class="nav-btn" data-page="performance">Executive Control Center</button><button class="nav-btn" data-page="scorecard">KPI & Target Scorecard</button><button class="nav-btn" data-page="risk">Risk & Change Analysis</button><button class="nav-btn" data-page="detail">Project Controls & Detail</button></nav>
 
 <script>
+// Public synthetic data only; no credentials or private records required.
 const BASE = "https://raw.githubusercontent.com/calebowen10/water-capital-program-controls/main/02_data/processed/";
 const FILES = {
   status: "evm_project_status.csv",
@@ -201,6 +202,7 @@ const COLORS = {
 };
 
 let DATA = {};
+let dataReady = false;
 let charts = {};
 let selectedMetric = "CPI";
 let selectedProject = "ALL";
@@ -209,17 +211,35 @@ let selectedStatus = "ALL";
 const fmtMoney = v => {
   if (v === null || v === undefined || isNaN(v)) return "—";
   const a = Math.abs(v);
-  if (a >= 1e9) return "$"+(v/1e9).toFixed(2)+"bn";
-  if (a >= 1e6) return "$"+(v/1e6).toFixed(2)+"M";
-  if (a >= 1e3) return "$"+(v/1e3).toFixed(1)+"K";
-  return "$"+Math.round(v).toLocaleString();
+  if (a >= 1e9) return (v<0?"−":"")+"$"+(a/1e9).toFixed(2)+"bn";
+  if (a >= 1e6) return (v<0?"−":"")+"$"+(a/1e6).toFixed(2)+"M";
+  if (a >= 1e3) return (v<0?"−":"")+"$"+(a/1e3).toFixed(1)+"K";
+  return (v<0?"−":"")+"$"+Math.round(a).toLocaleString();
 };
-const fmtPct = v => isFinite(v) ? (v*100).toFixed(1)+"%" : "—";
-const fmtIdx = v => isFinite(v) ? Number(v).toFixed(2) : "—";
+const fmtPct = v => v!=null && Number.isFinite(v) ? (v*100).toFixed(1)+"%" : "—";
+const fmtIdx = v => v!=null && Number.isFinite(v) ? Number(v).toFixed(2) : "—";
 const n = v => (v === "" || v === null || v === undefined) ? null : Number(v);
 
 function parseCsv(text){
-  return Papa.parse(text,{header:true,skipEmptyLines:true,dynamicTyping:true}).data;
+  const result=Papa.parse(text,{header:true,skipEmptyLines:"greedy",dynamicTyping:true}); if(result.errors.length) throw new Error("CSV parsing failed: "+result.errors[0].message); return result.data;
+}
+
+function validateData(data){
+ const required={status:["Project_ID","Status_Date","Scenario_Status","BAC_USD","PV_USD","EV_USD","AC_USD","CV_USD","SV_USD","CPI","SPI","EAC_USD","ETC_USD","VAC_USD"],programMonth:["Reporting_Month","Monthly_PV_USD","Monthly_EV_USD","Monthly_AC_USD","Cumulative_PV_USD","Cumulative_EV_USD","Cumulative_AC_USD"],projectMonth:["Project_ID","Reporting_Month","Baseline_Cumulative_PV_USD","Scenario_Cumulative_EV_USD","Scenario_Cumulative_AC_USD"],schedule:["Project_ID","Status"],scenarios:["Project_ID","Scope_Description"],wbs:["Project_ID","Project_Name"],commitments:["Commitment_ID","Project_ID","Authorized_Commitment_USD","Cumulative_AC_At_Cutoff_USD","Unincurred_Commitment_USD"]};
+ const fail=m=>{throw new Error("Data validation: "+m)}, finite=v=>v!==null&&v!==""&&Number.isFinite(Number(v)), near=(a,b,t=.15)=>Math.abs(a-b)<=t, check=(ok,m)=>{if(!ok)fail(m)};
+ for(const [key,fields] of Object.entries(required)){check(Array.isArray(data[key])&&data[key].length,key+" empty");for(const row of data[key])for(const f of fields)check(Object.hasOwn(row,f),key+" missing "+f);}
+ const projects=data.status.filter(d=>d.Project_ID!=="PROGRAM"), programs=data.status.filter(d=>d.Project_ID==="PROGRAM");
+ check(programs.length===1,"expected one PROGRAM row");check(projects.length>0&&new Set(projects.map(d=>d.Project_ID)).size===projects.length,"duplicate or missing projects");
+ const p=programs[0], ids=new Set(projects.map(d=>d.Project_ID));
+ const money=["BAC_USD","PV_USD","EV_USD","AC_USD","CV_USD","SV_USD","EAC_USD","ETC_USD","VAC_USD"];
+ for(const d of data.status){for(const k of money)check(finite(d[k]),d.Project_ID+" invalid "+k);check(d.Status_Date===p.Status_Date,"mixed status dates");for(const [k,v] of [["CV_USD",d.EV_USD-d.AC_USD],["SV_USD",d.EV_USD-d.PV_USD],["VAC_USD",d.BAC_USD-d.EAC_USD],["ETC_USD",d.EAC_USD-d.AC_USD]])check(near(d[k],v),d.Project_ID+" "+k);for(const [k,den] of [["CPI","AC_USD"],["SPI","PV_USD"]])check(d[den]===0?d[k]==null:finite(d[k])&&near(d[k],d.EV_USD/d[den],.000051),d.Project_ID+" "+k);}
+ for(const k of money)check(near(projects.reduce((a,d)=>a+d[k],0),p[k]),"program rollup "+k);
+ const cutoff=p.Status_Date.slice(0,7);
+ for(const k of ["PV","EV","AC"]){const m="Monthly_"+k+"_USD",c="Cumulative_"+k+"_USD";let total=0;for(const row of data.programMonth){check(finite(row[m])&&finite(row[c]),"invalid program trend "+k);total+=Number(row[m]);check(near(total,Number(row[c])),"monthly cumulative "+k);}check(near(total,p[k+"_USD"]),"monthly rollup "+k);}
+ for(const d of projects){const rows=data.projectMonth.filter(x=>x.Project_ID===d.Project_ID&&x.Reporting_Month===cutoff);check(rows.length===1,d.Project_ID+" cutoff missing or duplicate");for(const [k,prefix] of [["PV","Baseline"],["EV","Scenario"],["AC","Scenario"]]){const v=rows[0][prefix+"_Cumulative_"+k+"_USD"];check(finite(v)&&near(Number(v),d[k+"_USD"]),d.Project_ID+" trend "+k);}for(const key of ["schedule","scenarios","wbs"])check(data[key].some(x=>x.Project_ID===d.Project_ID),d.Project_ID+" missing "+key);}
+ for(const key of ["schedule","scenarios","wbs","commitments","projectMonth"])for(const row of data[key])check(ids.has(row.Project_ID),key+" unknown project");
+ check(new Set(data.commitments.map(d=>d.Commitment_ID)).size===data.commitments.length,"duplicate commitments");
+ for(const d of data.commitments){for(const k of ["Authorized_Commitment_USD","Cumulative_AC_At_Cutoff_USD","Unincurred_Commitment_USD"])check(finite(d[k]),"invalid commitment "+k);check(near(d.Unincurred_Commitment_USD,Math.max(0,d.Authorized_Commitment_USD-d.Cumulative_AC_At_Cutoff_USD)),d.Commitment_ID+" commitment reconciliation");}
 }
 
 async function loadData(){
@@ -237,6 +257,7 @@ async function loadData(){
     EAC_USD:n(d.EAC_USD), ETC_USD:n(d.ETC_USD), VAC_USD:n(d.VAC_USD)
   }));
 
+  validateData(DATA);
   DATA.names = {};
   DATA.wbs.forEach(r=>{ if(r.Project_ID && r.Project_Name && !DATA.names[r.Project_ID]) DATA.names[r.Project_ID]=r.Project_Name; });
 
@@ -246,6 +267,8 @@ async function loadData(){
 
   buildFilters();
   renderAll();
+  dataReady=true;
+  document.getElementById("dataHealth").textContent="Source reconciliation passed";
 }
 
 function projectsBase(){
@@ -258,6 +281,7 @@ function filteredProjects(){
   );
 }
 function programRow(){return DATA.status.find(d=>d.Project_ID==="PROGRAM");}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function projectName(id){return DATA.names[id] || id;}
 function statusClass(d){
   if(d.CPI==null || d.SPI==null) return "neutral";
@@ -311,8 +335,8 @@ function renderPerformance(){
         selectedProject==="ALL"?"$88.5M BAC + $7.5M reserve":selected.Scenario_Status,"neutral"),
     kpi("Earned Value",fmtMoney(selected.EV_USD),fmtPct(selected.EV_USD/selected.BAC_USD),"good","of BAC"),
     kpi("Actual Cost",fmtMoney(selected.AC_USD),(gap>=0?"+":"")+fmtMoney(gap)+" vs EV",gap>0?"bad":"good"),
-    kpi("Cost Performance",fmtIdx(selected.CPI),selected.CPI>=1?"On / ahead":selected.CPI>=.95?"Near plan":selected.CPI>=.9?"Watch":"Critical",statusClass({...selected,SPI:1})),
-    kpi("Schedule Performance",fmtIdx(selected.SPI),selected.SPI>=1?"On / ahead":selected.SPI>=.95?"Near plan":selected.SPI>=.9?"Watch":"Critical",statusClass({...selected,CPI:1})),
+    kpi("Cost Performance",fmtIdx(selected.CPI),selected.CPI==null?"Not started":selected.CPI>=1?"On / ahead":selected.CPI>=.95?"Near plan":selected.CPI>=.9?"Watch":"Critical",statusClass({...selected,SPI:1})),
+    kpi("Schedule Performance",fmtIdx(selected.SPI),selected.SPI==null?"Not started":selected.SPI>=1?"On / ahead":selected.SPI>=.95?"Near plan":selected.SPI>=.9?"Watch":"Critical",statusClass({...selected,CPI:1})),
     kpi("Forecast at Completion",fmtMoney(selected.EAC_USD),
         headroom>=0?`${fmtMoney(headroom)} headroom`:`${fmtMoney(Math.abs(headroom))} over`,headroom>=0?"good":"bad")
   ].join("");
@@ -339,7 +363,7 @@ function renderPerformance(){
     plugins:[quadrantPlugin]
   });
 
-  const pool=filteredProjects().filter(d=>d.CPI!=null||d.SPI!=null);
+  const pool=filteredProjects().filter(d=>d.CPI!=null&&d.SPI!=null);
   const best=[...pool].filter(d=>d.CPI!=null).sort((a,b)=>b.CPI-a.CPI)[0];
   const worstCost=[...pool].filter(d=>d.CPI!=null).sort((a,b)=>a.CPI-b.CPI)[0];
   const worstSchedule=[...pool].filter(d=>d.SPI!=null).sort((a,b)=>a.SPI-b.SPI)[0];
@@ -387,7 +411,7 @@ function bestZero(x){return x||0}
 function insight(label,d,cls,text){
  return `<div class="insight ${cls}">
    <div class="insight-label">${label}</div>
-   <h3>${d.Project_ID} — ${projectName(d.Project_ID)}</h3>
+   <h3>${d.Project_ID} — ${escapeHtml(projectName(d.Project_ID))}</h3>
    <p>${text}</p>
  </div>`;
 }
@@ -442,7 +466,7 @@ function renderScorecard(){
     const earned=d.BAC_USD?d.EV_USD/d.BAC_USD:0;
     const cls=statusClass(d);
     return `<tr>
-      <td><strong>${d.Project_ID} — ${projectName(d.Project_ID)}</strong><div class="project-sub">${d.Scenario_Status}</div></td>
+      <td><strong>${d.Project_ID} — ${escapeHtml(projectName(d.Project_ID))}</strong><div class="project-sub">${escapeHtml(d.Scenario_Status)}</div></td>
       <td><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,earned*100)}%;background:${colorFor(d)}"></div></div><div class="project-sub">${fmtPct(earned)}</div></td>
       <td>${fmtIdx(d.CPI)}</td><td>${fmtIdx(d.SPI)}</td><td>${fmtMoney(d.VAC_USD)}</td>
       <td><span class="status-dot ${cls}"></span>${statusLabel(d)}</td>
@@ -562,9 +586,9 @@ function renderRisk(){
   const biggest=[...projectsBase()].sort((a,b)=>a.VAC_USD-b.VAC_USD)[0];
   const sc=DATA.scenarios.find(d=>d.Project_ID===biggest.Project_ID);
   document.getElementById("riskCallout").innerHTML=
-    `<strong>Biggest forecast risk — ${biggest.Project_ID}: ${projectName(biggest.Project_ID)}</strong><br>
+    `<strong>Biggest forecast risk — ${biggest.Project_ID}: ${escapeHtml(projectName(biggest.Project_ID))}</strong><br>
      BAC ${fmtMoney(biggest.BAC_USD)} · EAC ${fmtMoney(biggest.EAC_USD)} · CPI ${fmtIdx(biggest.CPI)} · SPI ${fmtIdx(biggest.SPI)} · VAC ${fmtMoney(biggest.VAC_USD)}.
-     ${sc?sc.Scope_Description:""}`;
+     ${escapeHtml(sc?sc.Scope_Description:"")}`;
 }
 
 function renderDetail(){
@@ -609,7 +633,7 @@ function renderDetail(){
   ].join("");
 
   document.getElementById("detailScenario").innerHTML=
-    `<strong>Scenario assumption:</strong> ${sc.Scope_Description || "No scenario description available."}
+    `<strong>Scenario assumption:</strong> ${escapeHtml(sc.Scope_Description || "No scenario description available.")}
      ${sc.Synthetic_Workday_Shift!=null?` Synthetic workday shift: ${sc.Synthetic_Workday_Shift}.`:""}
      ${sc.Synthetic_Actual_Cost_Factor_Pct!=null?` Actual-cost factor: ${sc.Synthetic_Actual_Cost_Factor_Pct}%.`:""}`;
 
@@ -620,13 +644,13 @@ function renderDetail(){
     const cost=d.CPI<1?`Cost efficiency is below plan (CPI ${fmtIdx(d.CPI)}), meaning the project is earning less value than each dollar spent.`:`Cost efficiency is favorable (CPI ${fmtIdx(d.CPI)}).`;
     const sched=d.SPI<1?`Schedule performance is behind plan (SPI ${fmtIdx(d.SPI)}).`:`Schedule performance is on or ahead of plan (SPI ${fmtIdx(d.SPI)}).`;
     const forecast=d.VAC_USD<0?`The current EAC of ${fmtMoney(d.EAC_USD)} implies a forecast overrun of ${fmtMoney(Math.abs(d.VAC_USD))} against BAC.`:`The current EAC remains within BAC by ${fmtMoney(d.VAC_USD)}.`;
-    interpretation=`<strong>${projectName(id)}</strong> is currently classified as <strong>${statusLabel(d)}</strong>. ${cost} ${sched} ${forecast}
+    interpretation=`<strong>${escapeHtml(projectName(id))}</strong> is currently classified as <strong>${statusLabel(d)}</strong>. ${cost} ${sched} ${forecast}
     This view is intended to connect project-level execution to program controls: BAC establishes the approved project baseline, PV represents planned progress,
     EV represents budgeted value actually earned, AC captures incurred cost, and EAC translates current performance into a forward-looking cost expectation.`;
   }
   document.getElementById("detailNarrative").innerHTML=interpretation;
 }
-function fact(label,value){return `<div class="fact"><span>${label}</span><strong>${value}</strong></div>`;}
+function fact(label,value){return `<div class="fact"><span>${label}</span><strong>${escapeHtml(value)}</strong></div>`;}
 
 function renderAll(){
   renderPerformance();
@@ -640,7 +664,7 @@ function switchReport(page){
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));
  document.getElementById("reportTitle").textContent=reportTitles[page];
- document.getElementById("reportFilters").hidden=page==="home";
+ document.getElementById("reportFilters").hidden=page==="home"||page==="detail";
  document.getElementById("pageSubtitle").textContent=page==="home"?"Harborview Water & Sewer Department":"Harborview Water • Capital Program Controls";
  window.scrollTo(0,0);
  requestAnimationFrame(()=>Object.values(charts).forEach(c=>c.resize()));
@@ -648,23 +672,25 @@ function switchReport(page){
 document.querySelectorAll(".nav-btn,.nav-tile").forEach(btn=>btn.addEventListener("click",()=>switchReport(btn.dataset.page)));
 
 document.getElementById("globalProject").addEventListener("change",e=>{
-  selectedProject=e.target.value;renderAll();
+  if(!dataReady)return; selectedProject=e.target.value;renderAll();
 });
 document.getElementById("globalStatus").addEventListener("change",e=>{
-  selectedStatus=e.target.value;renderAll();
+  if(!dataReady)return; selectedStatus=e.target.value;renderAll();
 });
-document.getElementById("detailProject").addEventListener("change",renderDetail);
+document.getElementById("detailProject").addEventListener("change",()=>{if(dataReady)renderDetail();});
 
 document.querySelectorAll(".metric-tab").forEach(btn=>{
   btn.addEventListener("click",()=>{
     document.querySelectorAll(".metric-tab").forEach(b=>b.classList.remove("active"));
     btn.classList.add("active");
+    if(!dataReady)return;
     selectedMetric=btn.dataset.metric;
     renderScoreCharts();
   });
 });
 
 document.getElementById("resetBtn").addEventListener("click",()=>{
+  if(!dataReady)return;
   selectedProject="ALL";selectedStatus="ALL";selectedMetric="CPI";
   document.getElementById("globalProject").value="ALL";
   document.getElementById("globalStatus").value="ALL";
@@ -679,6 +705,8 @@ loadData().catch(err=>{
   box.style.display="block";
   box.textContent="Dashboard data could not be loaded from GitHub. " + err.message +
     " If you opened the file offline, connect to the internet or host this page on GitHub Pages.";
+  document.getElementById("dataHealth").textContent="Source validation or rendering failed";
+  document.querySelectorAll(".page:not(#page-home)").forEach(p=>p.replaceChildren());
   console.error(err);
 });
 </script>
