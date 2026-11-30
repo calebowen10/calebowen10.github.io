@@ -1,0 +1,66 @@
+name: Harborview report quality
+on:
+  push:
+    paths:
+      - 'water-capital.html'
+      - 'assets/harborview-*.js'
+      - 'tests/**'
+      - 'package*.json'
+      - '.github/workflows/harborview-quality.yml'
+  pull_request:
+    paths:
+      - 'water-capital.html'
+      - 'assets/harborview-*.js'
+      - 'tests/**'
+      - 'package*.json'
+      - '.github/workflows/harborview-quality.yml'
+  schedule:
+    - cron: '27 11 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download source snapshot
+        run: python tests/download_harborview_fixtures.py
+      - name: Independent reconciliation
+        run: HARBORVIEW_FIXTURES=tests/fixtures python tests/audit_water_data.py
+      - name: Install pinned test dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high
+      - name: Syntax and unit tests
+        run: |
+          node --check assets/harborview-core.js
+          node --check assets/harborview-report.js
+          npm test
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: Browser regression
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/harborview-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/water-capital.html >/dev/null && break; sleep 1; done
+          npm run e2e
+      - name: Published site smoke check
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          curl --fail --location --max-time 30 https://calebowen10.github.io/index.html >/dev/null
+          curl --fail --location --max-time 30 https://calebowen10.github.io/water-capital.html >/dev/null
+          HARBORVIEW_URL=https://calebowen10.github.io/water-capital.html npm run e2e
+      - name: Upload test diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harborview-test-diagnostics
+          path: test-results/
+          if-no-files-found: ignore
