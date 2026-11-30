@@ -1,0 +1,14 @@
+{
+  "name": "harborview-report-tests",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test tests/harborview-core.test.cjs",
+    "e2e": "playwright test tests/harborview-browser.spec.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "chart.js": "4.4.7",
+    "papaparse": "5.4.1"
+  }
+}
