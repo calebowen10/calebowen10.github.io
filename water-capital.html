@@ -8,398 +8,33 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 
-<style>
-:root{
-    --nav:#3f2419;
-    --nav-mid:#6b3c28;
-    --nav-selected:#2d1912;
-    --accent:#b97b58;
-    --accent-light:#ead5c8;
-    --page:#f6f5f3;
-    --card:#ffffff;
-    --border:#ebe7e2;
-    --ink:#242424;
-    --muted:#707070;
-    --soft:#f3f1ee;
-    --good:#5f8f50;
-    --good-bg:#eaf3e8;
-    --watch:#c58a42;
-    --watch-bg:#fbf0df;
-    --bad:#c54c44;
-    --bad-bg:#fbe8e6;
-    --blue:#627f9a;
-    --shadow:0 2px 10px rgba(31,26,23,.055);
-}
-*{box-sizing:border-box}
-body{
-    margin:0;
-    font-family:"Segoe UI",Arial,sans-serif;
-    color:var(--ink);
-    background:var(--page);
-}
-button,select{font:inherit}
-.dashboard-shell{
-    display:grid;
-    grid-template-columns:190px minmax(0,1fr);
-    min-height:100vh;
-}
-.sidebar{
-    background:var(--nav);
-    padding:18px 14px 20px;
-    color:#fff;
-    position:sticky;
-    top:0;
-    height:100vh;
-    display:flex;
-    flex-direction:column;
-}
-.brand{
-    width:100%;
-    height:122px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:9px;
-    border-bottom:1px solid rgba(255,255,255,.12);
-    margin-bottom:20px;
-}
-.brand-mark{
-    width:64px;height:64px;
-    border:2px solid rgba(255,255,255,.88);
-    border-radius:18px;
-    display:flex;align-items:center;justify-content:center;
-    font-size:25px;font-weight:700;
-    letter-spacing:-1px;
-}
-.brand small{color:#d9c7bc;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-.nav-btn{
-    width:100%;
-    border:0;
-    color:#fff;
-    background:var(--nav-mid);
-    margin:0 0 14px;
-    padding:17px 10px;
-    border-radius:4px;
-    cursor:pointer;
-    position:relative;
-    text-align:center;
-    font-size:14px;
-    transition:.15s ease;
-}
-.nav-btn:hover{background:#74432e}
-.nav-btn.active{background:var(--nav-selected)}
-.nav-btn.active:before{
-    content:"";
-    position:absolute;left:0;top:0;bottom:0;width:4px;
-    background:#de956b;border-radius:4px 0 0 4px;
-}
-.sidebar-divider{height:1px;background:#bb7655;margin:10px 0 24px}
-.filter-label{font-size:13px;font-weight:600;margin:0 0 8px}
-.sidebar select{
-    width:100%;
-    background:#fff;
-    color:#444;
-    border:1px solid #d8d2cd;
-    padding:8px 9px;
-    margin-bottom:17px;
-}
-.sidebar-footer{
-    margin-top:auto;
-    color:#e3d8d2;
-    font-size:12px;
-    line-height:1.55;
-}
-.sidebar-footer .bar{width:47px;height:4px;background:#d88f68;margin-top:15px}
-
-.main{min-width:0;padding:15px 18px 28px}
-.topbar{
-    height:72px;
-    background:#fff;
-    border:1px solid var(--border);
-    box-shadow:var(--shadow);
-    border-radius:12px 12px 4px 4px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:0 20px;
-    margin-bottom:20px;
-}
-.heading h1{font-size:24px;margin:0 0 2px;font-weight:650;letter-spacing:-.02em}
-.heading p{margin:0;color:var(--muted);font-size:15px}
-.top-actions{display:flex;align-items:center;gap:12px}
-.pill{
-    border:1px solid var(--border);
-    background:#fff;
-    border-radius:999px;
-    padding:8px 11px;
-    color:#555;
-    font-size:12px;
-}
-.reset-btn{
-    border:1px solid #dcd6d0;
-    background:#fff;
-    border-radius:7px;
-    padding:8px 11px;
-    cursor:pointer;
-    font-weight:600;
-}
-.reset-btn:hover{background:#f6f4f1}
-
-.page{display:none}
-.page.active{display:block}
-
-.kpi-grid{
-    display:grid;
-    grid-template-columns:repeat(6,minmax(0,1fr));
-    gap:14px;
-    margin-bottom:16px;
-}
-.card,.panel{
-    background:var(--card);
-    border:1px solid var(--border);
-    box-shadow:var(--shadow);
-    border-radius:12px;
-}
-.kpi-card{padding:16px 15px 14px;min-height:128px}
-.kpi-title{font-size:13px;color:var(--muted);margin-bottom:6px}
-.kpi-value{font-size:27px;font-weight:650;letter-spacing:-.035em;margin-bottom:10px}
-.kpi-foot{display:flex;align-items:center;gap:7px;font-size:12px;color:#555}
-.badge{display:inline-block;padding:5px 8px;border-radius:6px;font-weight:600}
-.badge.good{color:var(--good);background:var(--good-bg)}
-.badge.watch{color:#b97725;background:var(--watch-bg)}
-.badge.bad{color:var(--bad);background:var(--bad-bg)}
-.badge.neutral{color:#555;background:#efefef}
-
-.performance-grid{
-    display:grid;
-    grid-template-columns:1.05fr .95fr;
-    gap:16px;
-    margin-bottom:16px;
-}
-.panel{padding:16px}
-.panel-title{font-size:16px;font-weight:650;margin:0 0 2px}
-.panel-subtitle{font-size:12px;color:var(--muted);margin:0 0 12px}
-.chart-wrap{position:relative;height:310px}
-.chart-wrap.short{height:250px}
-.chart-wrap.tall{height:375px}
-
-.insight-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:12px;
-    margin-top:12px;
-}
-.insight{
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:15px;
-    min-height:119px;
-}
-.insight.good{background:#f6fbf4}
-.insight.bad{background:#fff5f4}
-.insight.info{background:#f4f7fb}
-.insight.watch{background:#fff9f2}
-.insight-label{font-size:13px;margin-bottom:6px;font-weight:600}
-.insight.good .insight-label{color:var(--good)}
-.insight.bad .insight-label{color:var(--bad)}
-.insight.info .insight-label{color:var(--blue)}
-.insight.watch .insight-label{color:#c27c32}
-.insight h3{font-size:18px;margin:0 0 6px}
-.insight p{font-size:12px;line-height:1.4;color:#555;margin:0}
-
-.bottom-grid{
-    display:grid;
-    grid-template-columns:1.05fr .95fr;
-    gap:16px;
-}
-.metric-tabs{display:flex;gap:7px;margin:10px 0 12px;flex-wrap:wrap}
-.metric-tab{
-    border:1px solid #d9d5d0;background:#eee;color:#444;
-    padding:10px 15px;border-radius:4px;cursor:pointer;
-}
-.metric-tab.active{background:#182030;color:white;border-color:#182030}
-
-.score-grid{
-    display:grid;
-    grid-template-columns:1fr .9fr;
-    gap:16px;
-}
-.score-right{display:grid;gap:16px}
-.table-wrap{overflow:auto;max-height:420px}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th{
-    text-align:left;color:#777;font-size:10px;text-transform:uppercase;
-    letter-spacing:.04em;padding:10px 8px;background:#fafafa;
-    border-bottom:1px solid var(--border);position:sticky;top:0;
-}
-td{padding:10px 8px;border-bottom:1px solid #efefef;vertical-align:middle}
-td strong{font-size:12px}
-.project-sub{font-size:10px;color:#888;margin-top:2px}
-.progress-track{height:7px;background:#eee;border-radius:999px;overflow:hidden;min-width:90px}
-.progress-fill{height:100%;background:var(--accent);border-radius:999px}
-.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
-.status-dot.good{background:var(--good)}
-.status-dot.watch{background:var(--watch)}
-.status-dot.bad{background:var(--bad)}
-.status-dot.neutral{background:#aaa}
-
-.risk-grid{
-    display:grid;
-    grid-template-columns:.85fr 1.15fr;
-    gap:16px;
-}
-.risk-right{display:grid;gap:16px}
-.callout{
-    margin-top:14px;
-    border-left:4px solid var(--bad);
-    background:#fff6f5;
-    border-radius:8px;
-    padding:13px 14px;
-    font-size:12px;color:#555;line-height:1.5
-}
-
-.detail-header{
-    display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
-    margin-bottom:14px
-}
-.detail-header select{
-    min-width:340px;padding:9px;border:1px solid #d8d2cd;background:white
-}
-.detail-grid{
-    display:grid;grid-template-columns:1fr 1fr;gap:16px
-}
-.detail-grid .full{grid-column:1/-1}
-.fact-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fact{
-    background:#faf9f7;border:1px solid var(--border);border-radius:8px;padding:11px
-}
-.fact span{display:block;color:#777;font-size:11px;margin-bottom:3px}
-.fact strong{font-size:13px}
-.narrative{
-    line-height:1.65;color:#555;font-size:13px
-}
-.loading{
-    padding:45px;text-align:center;color:#666;font-size:14px
-}
-.error{
-    display:none;background:#fff5f4;border:1px solid #f0c8c3;color:#8e332c;
-    border-radius:10px;padding:14px;margin-bottom:15px;font-size:13px
-}
-.disclaimer{
-    margin-top:16px;color:#858585;font-size:11px;line-height:1.5
-}
-@media(max-width:1200px){
-    .kpi-grid{grid-template-columns:repeat(3,1fr)}
-    .performance-grid,.bottom-grid,.score-grid,.risk-grid,.detail-grid{grid-template-columns:1fr}
-    .detail-grid .full{grid-column:auto}
-}
-@media(max-width:760px){
-    .dashboard-shell{grid-template-columns:1fr}
-    .sidebar{height:auto;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .brand,.sidebar-divider,.sidebar-footer{display:none}
-    .nav-btn{margin:0}
-    .main{padding:10px}
-    .topbar{height:auto;padding:14px;align-items:flex-start;gap:10px}
-    .heading h1{font-size:20px}
-    .top-actions{flex-direction:column;align-items:flex-end}
-    .kpi-grid{grid-template-columns:1fr 1fr}
-    .detail-header{align-items:stretch;flex-direction:column}
-    .detail-header select{min-width:0;width:100%}
-}
-
-/* Report canvas: compact BI layout, Harborview palette. */
-:root{--page:#e9e9e7;--border:#d4d4d1;--shadow:none;--accent:#ad633b;--blue:#42677c}
-.dashboard-shell{display:block;max-width:1800px;margin:auto}
-.sidebar{position:static;height:auto;display:grid;grid-template-columns:155px repeat(4,minmax(100px,1fr)) minmax(230px,1.5fr);align-items:center;gap:5px;padding:9px 14px;background:#fff;color:#252525;border-bottom:3px solid var(--accent)}
-.brand{height:auto;flex-direction:row;justify-content:flex-start;gap:8px;border:0;margin:0}
-.brand-mark{width:39px;height:39px;border:1px solid #75462d;border-radius:0;background:#75462d;color:#fff;font-size:19px}
-.brand small{color:#553827;font-size:10px;letter-spacing:.03em}
-.nav-btn{margin:0;padding:11px 5px;border:1px solid #d4d4d1;border-radius:0;background:#f0f0ee;color:#333;font-size:12px;font-weight:600}
-.nav-btn:hover{background:#e6d6c9}.nav-btn.active{background:#75462d;border-color:#75462d;color:#fff}.nav-btn.active:before{display:none}
-.sidebar-divider,.sidebar-footer{display:none}
-.sidebar>div:has(#globalProject){display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding-left:8px}
-.sidebar .filter-label{font-size:11px;margin:0;color:#333;grid-row:1}.sidebar select{margin:0;padding:5px 4px;font-size:11px;min-width:0;grid-row:2}
-.main{padding:10px 14px 16px}
-.topbar{height:auto;min-height:57px;border-radius:0;padding:8px 12px;margin-bottom:8px;box-shadow:none;border-top:0}
-.heading h1{font-size:21px;letter-spacing:0;font-weight:700}.heading p{font-size:12px}
-.pill,.reset-btn{border-radius:0;padding:5px 9px;font-size:11px}.reset-btn{color:#75462d}.top-actions a{font-size:11px;color:#75462d}
-.kpi-grid{gap:5px;margin-bottom:8px}
-.card,.panel{border-radius:0;box-shadow:none;border:1px solid var(--border)}
-.kpi-card{padding:9px 10px;min-height:87px;border-top:3px solid #b37b59}
-.kpi-title{font-size:11px;font-weight:600;color:#3c3c3c;margin-bottom:2px}
-.kpi-value{font-size:25px;font-weight:600;letter-spacing:0;margin-bottom:3px;font-variant-numeric:tabular-nums}
-.kpi-foot{font-size:10px;gap:3px;flex-wrap:wrap}.badge{padding:0;border-radius:0;font-weight:600}
-.badge.good,.badge.bad,.badge.watch,.badge.neutral{background:transparent}
-.performance-grid,.bottom-grid,.score-grid,.risk-grid,.detail-grid,.score-right,.risk-right{gap:8px;margin-bottom:8px}
-.performance-grid{grid-template-columns:1.25fr .75fr}
-.panel{padding:10px 12px}.panel-title{font-size:14px;font-weight:700;letter-spacing:0}.panel-subtitle{font-size:11px;margin:2px 0 8px}
-.chart-wrap{height:255px}.chart-wrap.short{height:205px}.chart-wrap.tall{height:275px}
-.insight-grid{display:block;margin-top:6px}.insight{border:0;border-bottom:1px solid #ddd;border-left:3px solid #aaa;border-radius:0;padding:8px 9px;min-height:0;margin-bottom:3px}
-.insight.good,.insight.bad,.insight.info,.insight.watch{background:#fff}
-.insight.good{border-left-color:var(--good)}.insight.bad{border-left-color:var(--bad)}.insight.info{border-left-color:var(--blue)}.insight.watch{border-left-color:var(--watch)}
-.insight-label{font-size:11px;margin-bottom:2px}.insight h3{font-size:13px;margin:0 0 2px}.insight p{font-size:11px}
-.metric-tab{border-radius:0;padding:6px 10px;font-size:12px}.metric-tab.active{background:#75462d;border-color:#75462d}
-.callout,.fact,.error{border-radius:0}.fact{background:#fff;padding:8px}.fact-list{gap:5px}
-th{background:#eee;text-transform:none;letter-spacing:0;font-size:11px;color:#333;padding:7px 6px}td{padding:7px 6px}tbody tr:nth-child(even){background:#f5f5f4}
-.progress-track,.progress-fill{border-radius:0}.disclaimer{margin-top:8px;font-size:10px}
-@media(min-width:1000px){.kpi-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.performance-grid{grid-template-columns:1.25fr .75fr}.bottom-grid{grid-template-columns:1fr 1fr}.score-grid{grid-template-columns:1fr .95fr}.risk-grid{grid-template-columns:.85fr 1.15fr}.detail-grid{grid-template-columns:1fr 1fr}.detail-grid .full{grid-column:1/-1}}
-@media(max-width:1000px){.sidebar{grid-template-columns:repeat(4,minmax(0,1fr))}.brand{grid-column:1/-1}.sidebar>div:has(#globalProject){grid-column:1/-1;padding:0}.performance-grid{grid-template-columns:1fr}}
-@media(max-width:600px){.sidebar{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}.main{padding:6px}.topbar{align-items:start}.heading h1{font-size:16px}.kpi-value{font-size:21px}.chart-wrap,.chart-wrap.tall{height:245px}}
-
-</style>
+<style>:root{--accent:#008f76;--good:#008f76;--watch:#bb792e;--bad:#c54b50;--blue:#42677c;--ink:#202833;--muted:#5a6269;--border:#e1e4e7;--card:#fff;--page:#f0f1f3}
+*{box-sizing:border-box}body{margin:0;background:#e9eaec;color:var(--ink);font:13px "Segoe UI",Arial,sans-serif}button,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #008f76;outline-offset:2px}
+.dashboard-shell{max-width:1500px;margin:12px auto 52px;padding:0 12px}.main{background:#f5f6f8;border:1px solid #dce0e4;padding:10px;min-height:calc(100vh - 78px)}
+.topbar{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;background:white;border:1px solid #e5e7e9;padding:12px 16px;margin-bottom:12px;min-height:92px;text-align:center}.report-icon{width:58px;height:58px;justify-self:center;color:#26303a}.heading h1{font:bold italic clamp(23px,3vw,43px)/1.12 Georgia,"Times New Roman",serif;text-decoration:underline;text-underline-offset:4px;margin:0;text-transform:uppercase;color:#19232c}.heading p{font-size:12px;margin:7px 0 0;color:#525d66}
+.report-filters{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:6px;margin-bottom:10px}.slicer,.report-meta{background:white;border:1px solid #e2e5e8;padding:8px 10px}.slicer label,.report-meta strong{display:block;font-weight:700;margin-bottom:4px}.slicer select{width:100%;background:#dfe7ed;border:1px solid #bcc8d0;color:#34424e;padding:5px;min-width:0}.report-meta span{font-size:12px}.reset-btn{border:1px solid #cdd4d9;background:white;padding:8px 17px;color:#25333d;font-weight:600}.reset-btn:hover{background:#dfe7ed}
+.page{display:none}.page.active{display:block}.nav-center{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;background:#fff;border:1px solid #e1e4e7;padding:7px;min-height:400px}.nav-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f1f1f1;border:1px solid #e5e5e5;padding:30px 10px;font-weight:700;font-size:18px;color:#252b30;min-height:165px}.nav-tile:hover{background:#e1eee9}.nav-tile svg{width:48px;height:48px;color:#26303a}.nav-tile small{font-weight:400;font-size:12px;color:#555}.nav-note{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#fff;border-top:1px solid #ddd}.nav-note a{color:#34434c}
+.report-tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;overflow-x:auto;background:#fff;border-top:1px solid #cfd3d6;padding:0 max(12px,calc((100vw - 1476px)/2));white-space:nowrap}.nav-btn{background:white;border:0;border-right:1px solid #ddd;border-bottom:3px solid transparent;padding:13px 19px;color:#333;font-size:12px;flex-shrink:0}.nav-btn.active{border-bottom-color:#008f76;background:#f6f7f7;font-weight:700}.nav-btn:hover{background:#edf3f1}
+.kpi-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:9px}.card,.panel{background:white;border:1px solid #e1e4e7;min-width:0}.kpi-card{padding:10px 9px;min-height:91px;position:relative}.kpi-title{font-size:12px;font-weight:700;margin-bottom:4px}.kpi-value{font-size:24px;font-weight:700;letter-spacing:-.5px;line-height:1.15;margin-bottom:5px}.kpi-foot{font-size:10px;color:#555;display:flex;gap:3px;flex-wrap:wrap}.badge{font-weight:600}.badge.good{color:var(--good)}.badge.bad{color:var(--bad)}.badge.watch{color:var(--watch)}
+.performance-grid,.bottom-grid,.score-grid,.risk-grid,.detail-grid{display:grid;gap:8px;margin-bottom:8px;grid-template-columns:1fr 1fr}.performance-grid{grid-template-columns:1.2fr .8fr}.score-right,.risk-right{display:grid;gap:8px}.panel{padding:10px 12px}.panel-title{text-align:center;font-size:15px;font-weight:700;margin:0 0 3px}.panel-subtitle{text-align:center;font-size:11px;color:var(--muted);margin:0 0 10px}.chart-wrap{position:relative;height:270px}.chart-wrap.short{height:220px}.chart-wrap.tall{height:310px}
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}.insight{padding:12px 9px;border:1px solid #e1e4e7;min-height:120px}.insight-label{font-size:11px;font-weight:700;color:#424d56}.insight h3{font-size:15px;margin:9px 0 6px}.insight p{font-size:11px;margin:0;color:#555}.insight.good{border-top:3px solid var(--good)}.insight.bad{border-top:3px solid var(--bad)}.insight.info{border-top:3px solid var(--blue)}.insight.watch{border-top:3px solid var(--watch)}
+.metric-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.metric-tab{border:1px solid #cdd4d9;background:#edf0f2;padding:7px 10px}.metric-tab.active{background:#008f76;color:white;border-color:#008f76}.table-wrap{overflow:auto;max-height:420px}table{border-collapse:collapse;width:100%;font-size:12px}th{text-align:left;background:#fff;border-bottom:2px solid #008f76;padding:7px 6px;white-space:nowrap;position:sticky;top:0}td{padding:6px;border-bottom:1px solid #e6e6e6}tbody tr:nth-child(even){background:#eee}.project-sub{font-size:10px;color:#666}.progress-track{height:6px;min-width:55px;background:#ddd}.progress-fill{height:100%;background:var(--accent)}.status-dot{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%;background:#aaa}.status-dot.good{background:var(--good)}.status-dot.bad{background:var(--bad)}.status-dot.watch{background:var(--watch)}
+.callout{margin-top:10px;padding:9px 12px;background:#f2f4f5;border-left:3px solid #87949b;font-size:12px;line-height:1.5}.detail-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;background:white;padding:10px;border:1px solid var(--border)}.detail-header select{max-width:50%;background:#dfe7ed;border:1px solid #bcc8d0;padding:6px}.detail-grid .full{grid-column:1/-1}.fact-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fact{padding:8px;border:1px solid var(--border)}.fact span{display:block;font-size:11px;color:#666}.fact strong{font-size:13px}.narrative{font-size:13px;line-height:1.6}.loading{padding:20px;text-align:center}.error{display:none;background:#fff0ee;padding:10px;color:#a33}.disclaimer{font-size:10px;color:#59636b;margin:12px 2px 2px}.report-filters[hidden]{display:none}
+@media(max-width:1000px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.performance-grid,.score-grid,.risk-grid{grid-template-columns:1fr}.chart-wrap.tall{height:280px}}
+@media(max-width:650px){.dashboard-shell{padding:0 4px;margin-top:4px}.main{padding:5px}.topbar{grid-template-columns:34px 1fr 34px;padding:8px;min-height:70px}.report-icon{width:30px;height:30px}.heading h1{font-size:21px}.heading p{font-size:10px}.report-filters{grid-template-columns:1fr 1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}.bottom-grid,.detail-grid,.nav-center{grid-template-columns:1fr}.nav-tile{min-height:110px;padding:15px}.nav-note{grid-column:auto}.detail-header{flex-wrap:wrap}.detail-header select{max-width:100%;width:100%}.nav-btn{padding:12px 10px}.chart-wrap{height:245px}}</style>
 </head>
 
 <body>
 <div class="dashboard-shell">
 
-<aside class="sidebar">
-    <div class="brand">
-        <div class="brand-mark">HW</div>
-        <small>Harborview Water</small>
-    </div>
-
-    <button class="nav-btn active" data-page="performance">Performance</button>
-    <button class="nav-btn" data-page="scorecard">Scorecard</button>
-    <button class="nav-btn" data-page="risk">Risk &amp; Change</button>
-    <button class="nav-btn" data-page="detail">Project Detail</button>
-
-    <div class="sidebar-divider"></div>
-
-    <div>
-        <div class="filter-label">Project</div>
-        <select id="globalProject"><option value="ALL">All Projects</option></select>
-
-        <div class="filter-label">Project Status</div>
-        <select id="globalStatus">
-            <option value="ALL">All</option>
-        </select>
-    </div>
-
-    <div class="sidebar-footer">
-        Project controls<br>
-        Cost • Schedule • Forecast
-        <div class="bar"></div>
-    </div>
-</aside>
-
-<main class="main">
-    <header class="topbar">
-        <div class="heading">
-            <h1>Water Capital Program Command Center</h1>
-            <p id="pageSubtitle">Asset &amp; Project Controls Intelligence</p>
-        </div>
-        <div class="top-actions"><a href="index.html">Portfolio ↗</a>
-            <div class="pill" id="statusDatePill">Status date: loading</div>
-            <button class="reset-btn" id="resetBtn">RESET</button>
-        </div>
-    </header>
-
+<main class="main"><header class="topbar"><svg class="report-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 5C25 17 13 29 13 41a19 19 0 0038 0C51 29 39 17 32 5Z"/><path d="M21 41c0 7 5 12 11 12M5 58h54"/></svg><div class="heading"><h1 id="reportTitle">Water Capital Program Master Control Room</h1><p id="pageSubtitle">Harborview Water &amp; Sewer Department</p></div><svg class="report-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="50" height="45" rx="2"/><path d="M13 43h38M18 38V27h7v11M30 38V19h7v19M42 38V12h7v26M24 58h16"/></svg></header>
+<div class="report-filters" id="reportFilters" hidden><div class="slicer"><label for="globalProject">Project</label><select id="globalProject"><option value="ALL">All Projects</option></select></div><div class="slicer"><label for="globalStatus">Project Status</label><select id="globalStatus"><option value="ALL">All</option></select></div><div class="report-meta"><strong>Reporting Period</strong><span id="statusDatePill">Status date: loading</span></div><button class="reset-btn" id="resetBtn">Reset filters</button></div>
     <div class="error" id="errorBox"></div>
     <div class="loading" id="loading">Loading project controls data…</div>
 
-    <!-- PERFORMANCE -->
-    <section class="page active" id="page-performance">
+    <section class="page active" id="page-home"><div class="nav-center"><button class="nav-tile" data-page="performance"><svg class="report-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="50" height="45" rx="2"/><path d="M13 43h38M18 38V27h7v11M30 38V19h7v19M42 38V12h7v26M24 58h16"/></svg><span>Executive Control Center</span><small>Cost, schedule and earned value</small></button><button class="nav-tile" data-page="scorecard"><svg class="report-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="13" y="9" width="38" height="48" rx="2"/><path d="M24 9V5h16v8H24zM20 25l3 3 6-7M33 25h11M20 39l3 3 6-7M33 39h11M20 49h24"/></svg><span>KPI & Target Scorecard</span><small>Project performance against plan</small></button><button class="nav-tile" data-page="risk"><svg class="report-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 7 59 55H5Z M32 23v14M32 45v2"/></svg><span>Risk & Change Analysis</span><small>Forecast exposure and cost pressure</small></button><button class="nav-tile" data-page="detail"><svg class="report-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="14" width="46" height="40" rx="2"/><path d="M9 25h46M20 8v12M44 8v12M17 34h12M35 34h12M17 43h12M35 43h12"/></svg><span>Project Controls & Detail</span><small>Project-level schedule and cost analysis</small></button><div class="nav-note"><a href="index.html">Return to portfolio</a><strong>Navigation Center</strong><span>Harborview Water</span></div></div></section>
+<!-- PERFORMANCE -->
+    <section class="page" id="page-performance">
         <div class="kpi-grid" id="performanceKpis"></div>
 
         <div class="performance-grid">
@@ -537,7 +172,7 @@ th{background:#eee;text-transform:none;letter-spacing:0;font-size:11px;color:#33
         industrial engineering, earned value management, project controls, schedule analysis and executive reporting.
     </div>
 </main>
-</div>
+</div><nav class="report-tabs" aria-label="Report pages"><button class="nav-btn active" data-page="home">Navigation Center</button><button class="nav-btn" data-page="performance">Executive Control Center</button><button class="nav-btn" data-page="scorecard">KPI & Target Scorecard</button><button class="nav-btn" data-page="risk">Risk & Change Analysis</button><button class="nav-btn" data-page="detail">Project Controls & Detail</button></nav>
 
 <script>
 const BASE = "https://raw.githubusercontent.com/calebowen10/water-capital-program-controls/main/02_data/processed/";
@@ -560,9 +195,9 @@ Chart.defaults.elements.bar.borderRadius = 0;
 Chart.defaults.plugins.legend.labels.boxWidth = 12;
 Chart.defaults.plugins.legend.labels.boxHeight = 10;
 const COLORS = {
-  accent:"#ad633b", gray:"#9a9a9a", dark:"#252525",
-  good:"#5f8f50", watch:"#c58a42", bad:"#c54c44",
-  blue:"#627f9a", light:"#e8e4df"
+  accent:"#008f76", gray:"#9a9a9a", dark:"#252525",
+  good:"#008f76", watch:"#c58a42", bad:"#c54b50",
+  blue:"#42677c", light:"#e8e4df"
 };
 
 let DATA = {};
@@ -726,7 +361,7 @@ function renderPerformance(){
     data:{
       labels:f.map(d=>d.Project_ID),
       datasets:[
-        {label:"BAC",data:f.map(d=>d.BAC_USD),backgroundColor:"#b2b2b2"},
+        {label:"BAC",data:f.map(d=>d.BAC_USD),backgroundColor:"#98c9bf"},
         {label:"EAC",data:f.map(d=>d.EAC_USD),backgroundColor:COLORS.accent}
       ]
     },
@@ -742,7 +377,7 @@ function renderPerformance(){
       datasets:[
         {label:"Planned Value",data:pm.map(d=>n(d.Cumulative_PV_USD)),borderColor:"#999",backgroundColor:"#999",tension:0,borderWidth:2},
         {label:"Earned Value",data:pm.map(d=>n(d.Cumulative_EV_USD)),borderColor:COLORS.accent,backgroundColor:COLORS.accent,tension:0,borderWidth:2.4},
-        {label:"Actual Cost",data:pm.map(d=>n(d.Cumulative_AC_USD)),borderColor:"#222",backgroundColor:"#222",tension:0,borderDash:[6,4],borderWidth:2}
+        {label:"Actual Cost",data:pm.map(d=>n(d.Cumulative_AC_USD)),borderColor:"#d0783d",backgroundColor:"#d0783d",tension:0,borderDash:[6,4],borderWidth:2}
       ]
     },
     options:commonLineOptions()
@@ -837,7 +472,7 @@ function renderScoreCharts(){
     type:"bar",
     data:{labels,datasets:[
       {label:chartLabel,data:values,backgroundColor:COLORS.accent},
-      {label:selectedMetric==="EAC"?"BAC":"Target",data:target,backgroundColor:"#b3b3b3"}
+      {label:selectedMetric==="EAC"?"BAC":"Target",data:target,backgroundColor:"#98c9bf"}
     ]},
     options:{
       responsive:true,maintainAspectRatio:false,
@@ -856,7 +491,7 @@ function renderScoreCharts(){
         if(selectedMetric==="VAC") return v<0?COLORS.bad:COLORS.good;
         return values[i]>target[i]?COLORS.bad:COLORS.accent;
       })},
-      {type:"line",label:selectedMetric==="EAC"?"BAC":"Target",data:target,borderColor:"#222",backgroundColor:"#222",borderDash:[5,4],pointRadius:0,borderWidth:2}
+      {type:"line",label:selectedMetric==="EAC"?"BAC":"Target",data:target,borderColor:"#d0783d",backgroundColor:"#d0783d",borderDash:[5,4],pointRadius:0,borderWidth:2}
     ]},
     options:{
       responsive:true,maintainAspectRatio:false,
@@ -906,7 +541,7 @@ function renderRisk(){
     type:"bar",
     data:{labels:DATA.programMonth.map(d=>d.Reporting_Month),datasets:[
       {label:"Actual Cost",data:DATA.programMonth.map(d=>n(d.Monthly_AC_USD)),backgroundColor:"#929292"},
-      {type:"line",label:"Earned Value",data:DATA.programMonth.map(d=>n(d.Monthly_EV_USD)),borderColor:"#222",backgroundColor:"#222",borderDash:[4,3],pointRadius:0,borderWidth:2}
+      {type:"line",label:"Earned Value",data:DATA.programMonth.map(d=>n(d.Monthly_EV_USD)),borderColor:"#d0783d",backgroundColor:"#d0783d",borderDash:[4,3],pointRadius:0,borderWidth:2}
     ]},
     options:commonBarOptions("$")
   });
@@ -953,7 +588,7 @@ function renderDetail(){
     data:{labels:pm.map(r=>r.Reporting_Month),datasets:[
       {label:"PV",data:pm.map(r=>n(r.Baseline_Cumulative_PV_USD)),borderColor:"#999",backgroundColor:"#999",borderWidth:2,tension:0},
       {label:"EV",data:pm.map(r=>n(r.Scenario_Cumulative_EV_USD)),borderColor:COLORS.accent,backgroundColor:COLORS.accent,borderWidth:2.3,tension:0},
-      {label:"AC",data:pm.map(r=>n(r.Scenario_Cumulative_AC_USD)),borderColor:"#222",backgroundColor:"#222",borderDash:[5,4],borderWidth:2,tension:0}
+      {label:"AC",data:pm.map(r=>n(r.Scenario_Cumulative_AC_USD)),borderColor:"#d0783d",backgroundColor:"#d0783d",borderDash:[5,4],borderWidth:2,tension:0}
     ]},
     options:commonLineOptions()
   });
@@ -1000,22 +635,17 @@ function renderAll(){
   renderDetail();
 }
 
-document.querySelectorAll(".nav-btn").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
-    btn.classList.add("active");
-    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-    document.getElementById("page-"+btn.dataset.page).classList.add("active");
-    const subtitles={
-      performance:"Asset & Project Controls Intelligence",
-      scorecard:"KPI vs Target Scorecard",
-      risk:"Risk, Forecast & Change Intelligence",
-      detail:"Project-Level Controls & EVM Drilldown"
-    };
-    document.getElementById("pageSubtitle").textContent=subtitles[btn.dataset.page];
-    setTimeout(()=>Object.values(charts).forEach(c=>c.resize()),50);
-  });
-});
+const reportTitles={home:"Water Capital Program Master Control Room",performance:"Executive Control Center",scorecard:"KPI & Target Scorecard",risk:"Risk & Change Analysis",detail:"Project Controls & Detail"};
+function switchReport(page){
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));
+ document.getElementById("reportTitle").textContent=reportTitles[page];
+ document.getElementById("reportFilters").hidden=page==="home";
+ document.getElementById("pageSubtitle").textContent=page==="home"?"Harborview Water & Sewer Department":"Harborview Water • Capital Program Controls";
+ window.scrollTo(0,0);
+ requestAnimationFrame(()=>Object.values(charts).forEach(c=>c.resize()));
+}
+document.querySelectorAll(".nav-btn,.nav-tile").forEach(btn=>btn.addEventListener("click",()=>switchReport(btn.dataset.page)));
 
 document.getElementById("globalProject").addEventListener("change",e=>{
   selectedProject=e.target.value;renderAll();
