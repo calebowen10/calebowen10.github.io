@@ -11,7 +11,8 @@ const fmtIdx = v => v!=null && Number.isFinite(v) ? Number(v).toFixed(2) : "—"
 const n = v => (v == null || (typeof v==="string" && !v.trim())) ? null : (typeof v==="number" || typeof v==="string") ? Number(v) : NaN;
 
 function parseCsv(text){
-  const result=Papa.parse(text,{header:true,skipEmptyLines:"greedy",dynamicTyping:true}); if(result.errors.length || Object.keys(result.meta.renamedHeaders||{}).length) throw new Error("CSV parsing failed: "+(result.errors[0]?.message||"duplicate headers")); return result.data;
+  const parser=typeof Papa!=="undefined"?Papa:require("papaparse");
+  const result=parser.parse(text,{header:true,skipEmptyLines:"greedy",dynamicTyping:true}); if(result.errors.length || Object.keys(result.meta.renamedHeaders||{}).length) throw new Error("CSV parsing failed: "+(result.errors[0]?.message||"duplicate headers")); return result.data;
 }
 
 function validateData(data){
@@ -39,8 +40,8 @@ function validateData(data){
 
 
 function selectProjects(rows,project,status){return rows.filter(d=>d.Project_ID!=="PROGRAM"&&(project==="ALL"||d.Project_ID===project)&&(status==="ALL"||d.Scenario_Status===status));}
-function approvedEnvelope(p){return p.BAC_USD+CONTINGENCY_USD;}
+function approvedEnvelope(p,reserve=7500000){return p.BAC_USD+reserve;}
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function normalizeStatus(rows){return rows.map(d=>({...d,...Object.fromEntries(["BAC_USD","PV_USD","EV_USD","AC_USD","CV_USD","SV_USD","CPI","SPI","EAC_USD","ETC_USD","VAC_USD"].map(k=>[k,n(d[k])]))}));}
 async function fetchCsv(url,file){const response=await fetch(url,{signal:AbortSignal.timeout(20000),credentials:"omit",redirect:"error"});if(!response.ok)throw Error("Could not load "+file+" ("+response.status+")");const reader=response.body.getReader();let size=0;const decoder=new TextDecoder("utf-8",{fatal:true});let text="";try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>10000000)throw Error("CSV exceeds size limit: "+file);text+=decoder.decode(value,{stream:true});}text+=decoder.decode();}finally{await reader.cancel().catch(()=>{});}return parseCsv(text);}
-if(typeof module!=="undefined")module.exports={fmtMoney,fmtPct,fmtIdx,n,parseCsv,validateData,selectProjects,normalizeStatus,escapeHtml,fetchCsv};
+if(typeof module!=="undefined")module.exports={fmtMoney,fmtPct,fmtIdx,n,parseCsv,validateData,selectProjects,normalizeStatus,escapeHtml,fetchCsv,approvedEnvelope};
