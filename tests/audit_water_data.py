@@ -4,17 +4,24 @@ import csv
 import io
 import math
 import os
+from datetime import date
+from pathlib import Path
 import unittest
 from urllib.request import urlopen
 
-BASE = "https://raw.githubusercontent.com/calebowen10/water-capital-program-controls/main/02_data/processed/"
+BASE = "https://raw.githubusercontent.com/calebowen10/water-capital-program-controls/c037550bebe0ed9268a248d2f6b15e6b0abb5841/02_data/processed/"
 FILES = ["evm_project_status", "evm_program_month", "evm_project_month",
          "schedule_reconciliation_final", "phase4b_scenario_assumptions",
          "wbs", "synthetic_commitment_register"]
 
 def load(name):
-    with urlopen(BASE + name + ".csv", timeout=30) as response:
-        raw = response.read(10_000_001)
+    fixture = os.environ.get("HARBORVIEW_FIXTURES")
+    if fixture:
+        with (Path(fixture) / (name + ".csv")).open("rb") as f:
+            raw = f.read(10_000_001)
+    else:
+        with urlopen(BASE + name + ".csv", timeout=30) as response:
+            raw = response.read(10_000_001)
     if len(raw) > 10_000_000:
         raise ValueError("CSV exceeds size limit")
     reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
@@ -69,6 +76,23 @@ class Audit(unittest.TestCase):
             self.assertEqual(len(rows),1)
             for k,prefix in (("PV","Baseline"),("EV","Scenario"),("AC","Scenario")):
                 self.near(float(rows[0][prefix+"_Cumulative_"+k+"_USD"]),float(r[k+"_USD"]))
+
+    def test_schedule_variance(self):
+        for r in self.schedule:
+            self.assertEqual((date.fromisoformat(r["Approved_Recovery_Baseline_Finish"])-date.fromisoformat(r["Prior_Approved_Baseline_Finish"])).days, int(r["Finish_Variance_Calendar_Days"]))
+
+    def test_forecast_methods(self):
+        for r in self.projects:
+            method=r["EAC_Method"]
+            if method=="FINAL_INCURRED_COST_ASSUMED_NO_REMAINING_WORK":
+                self.near(float(r["EAC_USD"]),float(r["AC_USD"]))
+            elif method=="BAC_UNCHANGED_NOT_PERFORMANCE_FORECAST":
+                self.near(float(r["EAC_USD"]),float(r["BAC_USD"]))
+            elif method=="BAC_DIVIDED_BY_CPI_INDICATIVE":
+                self.near(float(r["EAC_USD"]),float(r["BAC_USD"])*float(r["AC_USD"])/float(r["EV_USD"]),1.0)
+            else:
+                self.fail("Unknown forecast method: "+method)
+        self.assertEqual(self.program["EAC_Method"],"SUM_OF_PROJECT_EACS_NOT_PROGRAM_BAC_DIV_CPI")
 
     def test_references_and_commitments(self):
         ids={r["Project_ID"] for r in self.projects}
